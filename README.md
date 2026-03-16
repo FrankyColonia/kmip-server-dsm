@@ -44,6 +44,31 @@ KMIP server yourself.
 $ docker compose up -d
 ```
 
+### Build image for QNAP TS-231K (ARMv7)
+
+QNAP TS-231K is a 32-bit ARM (arm/v7) device, so build the image for
+`linux/arm/v7` and then load/push it:
+
+```
+$ docker buildx build --platform linux/arm/v7 -t kmip-server-dsm:armv7 --load .
+```
+
+If you want to publish it to a registry and pull it on QNAP:
+
+```
+$ docker buildx build --platform linux/arm/v7 -t <registry>/kmip-server-dsm:armv7 --push .
+```
+
+Then run on QNAP:
+
+```
+$ docker run -d --name dsm-kmip-server \
+  -p 5696:5696 \
+  -v /share/Container/kmip/state:/var/lib/state \
+  -v /share/Container/kmip/certs:/var/lib/certs \
+  <registry>/kmip-server-dsm:armv7
+```
+
 ## Where is my data stored?
 All keys and certificates are stored in the `certs` directory, and the KMIP
 database itself is stored in the `state` directory. Both directories are mounted
